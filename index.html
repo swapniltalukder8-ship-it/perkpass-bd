@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PerkPass BD: student perks for Bangladesh</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#eeede8;--mute:#9b9da6;--line:#292b33;--accent:#d9ff66}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Instrument Sans",system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+a{color:var(--ink);text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1040px;margin:auto;padding:0 22px 80px}
+nav{display:flex;flex-wrap:wrap;gap:22px;padding:20px 0;border-bottom:1px solid var(--line)}
+nav a{text-decoration:none;color:var(--mute)}
+nav a:first-child{margin-right:auto;color:var(--ink);font-weight:600}
+nav a[aria-current]{color:var(--accent)}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;margin:0;line-height:1.08}
+h1{font-size:clamp(3rem,9vw,6.2rem);max-width:11ch}
+h1 i{color:var(--accent)}
+h2{font-size:clamp(2.2rem,6vw,3.4rem);margin:48px 0 12px}
+h3{font-size:1.7rem}
+.view{animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.hero{padding:72px 0 40px}
+.mute{color:var(--mute)}
+.box{background:#121318ee;border:1px solid var(--line);border-radius:6px;padding:22px}
+#check{max-width:560px;margin-top:30px}
+#check button{margin-top:8px}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
+#fx{z-index:9;pointer-events:none}
+.fx{cursor:none}.fx :is(a,button,select){cursor:pointer}
+.line{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+input{flex:1 1 240px;min-width:0}
+input,button,select{font:inherit;padding:12px 14px;border-radius:4px;border:1px solid #484b57;background:var(--bg);color:var(--ink)}
+button{cursor:pointer;background:var(--accent);border-color:var(--accent);color:#11130a;font-weight:600}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px 24px;padding:24px 0;border-top:1px solid var(--line)}
+.row p{grid-column:1/-1;margin:0;color:var(--mute)}
+.val{font-weight:600;color:var(--accent)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card-mode nav,.card-mode main{display:none}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+.flow{list-style:none;padding:0;margin:28px 0;display:grid;grid-template-columns:repeat(3,1fr);position:relative}
+.flow::before,.flow::after{content:"";position:absolute;top:27px;left:28px;width:66.6%;height:2px;background:var(--line)}
+.flow::after{background:linear-gradient(90deg,transparent,var(--accent),transparent) no-repeat;background-size:30% 100%;animation:beam 3s linear infinite}
+@keyframes beam{from{background-position:-45% 0}to{background-position:145% 0}}
+.flow li{padding-right:20px}
+.flow span{position:relative;z-index:1;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--bg);border:2px solid var(--line);font-size:1.4rem;color:var(--accent);margin-bottom:14px;animation:glow 3s infinite}
+.flow li:nth-child(2) span{animation-delay:1s}.flow li:nth-child(3) span{animation-delay:2s}
+@keyframes glow{15%{border-color:var(--accent);box-shadow:0 0 0 8px #d9ff6622;transform:scale(1.1)}35%{border-color:var(--line);box-shadow:none;transform:none}}
+.flow p{color:var(--mute);margin:6px 0}
+@media (max-width:640px){.flow{grid-template-columns:1fr}.flow li{display:grid;grid-template-columns:56px 1fr;column-gap:16px;padding:0 0 28px}.flow span{grid-row:span 2}
+.flow::before,.flow::after{left:27px;top:28px;width:2px;height:66%}.flow::after{background-image:linear-gradient(transparent,var(--accent),transparent);background-size:100% 30%;animation-name:drop}}
+@keyframes drop{from{background-position:0 -45%}to{background-position:0 145%}}
+@media (prefers-reduced-motion:reduce){.flow::after,.flow span{animation:none}}
+canvas#dots{height:100vh;height:100lvh}
+.word{display:inline-block;white-space:nowrap}
+.ch{animation:type 1ms linear both;animation-delay:calc(300ms + var(--n)*60ms)}
+@keyframes type{from{visibility:hidden}}
+@media (max-width:640px){.wrap{padding:0 18px 60px}.hero{padding:40px 0 24px}h1{font-size:clamp(2.8rem,14vw,4rem)}nav{gap:18px}nav a{padding:6px 0}
+#check{padding:18px}#check button{width:100%;min-height:48px}}
+@media (prefers-reduced-motion:reduce){.ch{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="dots" aria-hidden="true"></canvas>
+<div class="wrap">
+<nav><a href="#home">PerkPass BD</a><a href="#perks">Perks</a><a href="#swag">Swag</a></nav>
+<main>
+<section class="view" data-view="home">
+<div class="hero">
+<h1>Your student status is <i>worth something.</i></h1>
+<p class="mute">For university students across Bangladesh: software, subscriptions and swag, with the catch written next to each.</p>
+<div class="box" id="check">
+<b>Confirm your university email</b>
+<div class="line"><button id="signin" disabled>Sign in with Google</button><button id="signout" hidden>Sign out</button></div>
+<p id="msg" class="mute" role="status">Sign-in loads on your live site.</p>
+<p class="mute">Google and Firebase handle your sign-in. This confirms an email account, not current enrolment.</p>
+</div>
+</div>
+<h2>How the email check works</h2>
+<ol class="flow">
+<li><span aria-hidden="true">@</span><h3>Sign in</h3><p>Choose your university Google account.</p></li>
+<li><span aria-hidden="true">?</span><h3>Domain check</h3><p>We match your email ending with our university list.</p></li>
+<li><span aria-hidden="true">✓</span><h3>Confirmed</h3><p>Pick a perk and apply on its official page.</p></li>
+</ol>
+<p class="mute">Each company still runs its own student check.</p>
+</section>
+<section class="view" data-view="perks" hidden>
+<h2>Perks</h2>
+<p class="mute">Checked against web sources in December 2026. “Est.” values are rough. Not tested with Bangladeshi university accounts.</p>
+<select id="cat" aria-label="Category"><option>All</option><option>Code</option><option>Study</option><option>Fun</option></select>
+<div id="list"></div>
+</section>
+<section class="view" data-view="swag" hidden>
+<h2>Swag</h2>
+<div class="row"><h3><a href="https://hacktoberfest.com" target="_blank" rel="noopener">Hacktoberfest</a></h3><span class="val">October</span><p>In 2026, T-shirts were for in-person events only.</p></div>
+<div class="row"><h3>Meta Hacker Cup</h3><span class="val">T-shirt</span><p>For strong Round 2 finishers. Check each season’s shipping rules.</p></div>
+<div class="row"><h3><a href="https://gdg.community.dev" target="_blank" rel="noopener">Google Developer Groups</a></h3><span class="val">At events</span><p>Some events give swag, with no guarantee.</p></div>
+</section>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+// Dot Grid: mouse on desktop, finger or a drifting light on phones
+const card=new URLSearchParams(location.search).has("card"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const touch=matchMedia("(pointer: coarse)").matches;
+if(card)document.body.classList.add("card-mode");
+const cv=$("dots"),g=cv.getContext("2d");let w=0,h=0,mx=-999,my=-999,rip,last=0,used=-1e4;
+function size(){const W=cv.clientWidth,H=cv.clientHeight;if(W===w&&H===h)return;w=W;h=H;const d=Math.min(devicePixelRatio,w<700?1.5:2);cv.width=w*d;cv.height=h*d;g.setTransform(d,0,0,d,0,0);if(still)draw(0)}
+function draw(t){
+ if(!still)requestAnimationFrame(draw);
+ if(touch&&t-last<30)return;last=t;
+ const small=w<700,gap=card?36:small?24:28,R=small?120:150;
+ if(touch&&!still&&!card&&t-used>1800){mx=w*(.5+.38*Math.sin(t*.0007));my=h*(.5+.32*Math.cos(t*.0005))}
+ g.clearRect(0,0,w,h);
+ const idle=new Path2D(),lit=[];
+ for(let x=gap/2;x<w;x+=gap)for(let y=gap/2;y<h;y+=gap){
+  let a=Math.max(0,1-Math.hypot(x-mx,y-my)/R);
+  if(rip)a=Math.max(a,1-Math.abs(Math.hypot(x-rip.x,y-rip.y)-(t-rip.t)*.6)/60);
+  if(a>.05)lit.push(x,y,a);else{const r=small?1.3:1.1;idle.rect(x-r,y-r,r*2,r*2)}
+ }
+ g.fillStyle=`rgba(238,237,232,${small?.2:.12})`;g.fill(idle);
+ for(let i=0;i<lit.length;i+=3){const a=lit[i+2];g.fillStyle=`rgba(217,255,102,${.25+a*.7})`;g.beginPath();g.arc(lit[i],lit[i+1],1.2+a*2,0,7);g.fill()}
+ if(rip&&t-rip.t>3000)rip=null;
+}
+addEventListener("resize",size);size();if(!still)requestAnimationFrame(draw);
+if(!card){
+ const at=e=>{const p=e.touches?e.touches[0]:e;mx=p.clientX;my=p.clientY;used=performance.now()};
+ if(touch){addEventListener("touchstart",e=>{at(e);if(!still)rip={x:mx,y:my,t:used}},{passive:true});addEventListener("touchmove",at,{passive:true})}
+ else addEventListener("pointermove",at);
+}
+
+// Headline: split into letters
+const h1=document.querySelector("h1");h1.setAttribute("aria-label",h1.textContent);
+let n=0;
+const split=node=>[...node.childNodes].forEach(c=>{
+ if(c.nodeType!==3)return split(c);
+ const f=document.createDocumentFragment();
+ c.textContent.split(/(\s+)/).forEach(word=>{
+  if(!word.trim())return f.append(word);
+  const box=document.createElement("span");box.className="word";box.setAttribute("aria-hidden","true");
+  [...word].forEach(ch=>{const l=document.createElement("span");l.className="ch";l.textContent=ch;l.style.setProperty("--n",n++);box.append(l)});
+  f.append(box);
+ });
+ c.replaceWith(f);
+});
+split(h1);
+
+window.ripple=el=>{if(still)return;const r=el.getBoundingClientRect();rip={x:r.x+r.width/2,y:r.y+r.height/2,t:performance.now()}};
+
+const perks=[
+["Code","GitHub Student Developer Pack","https://education.github.com/pack","Value varies","Developer tools and a .me domain for a year. Documents accepted."],
+["Code","JetBrains IDEs","https://www.jetbrains.com/community/education/","৳37,000 est.","IntelliJ IDEA and more, for non-commercial use."],
+["Code","Azure for Students","https://azure.microsoft.com/free/students","৳12,500","$100 credit for 12 months, age 18+."],
+["Code","AWS Educate","https://aws.amazon.com/education/awseducate/","Free courses","Cloud lessons and practice labs."],
+["Study","Notion Education Plus","https://www.notion.com/help/notion-for-education","৳15,000 est.","Use your university email as the main account email."],
+["Study","Figma for Education","https://www.figma.com/education/","৳24,000 est.","Verified through SheerID."],
+["Study","Autodesk Education","https://www.autodesk.com/education","For CAD","Check your university’s eligibility."],
+["Fun","Google AI Plus","https://one.google.com/ai-student","৳7,500 est.","Claim by 31 December 2026. One year free, needs a payment method, then charges unless cancelled.","2026-12-31"],
+["Fun","Spotify Premium Student","https://www.spotify.com/bd-en/student/","৳109 a month","A paid, discounted plan."]
+];
+function list(){
+ $("list").innerHTML=perks.filter(p=>($("cat").value==="All"||p[0]===$("cat").value)&&(!p[5]||new Date()<=new Date(p[5]+"T23:59:59+06:00"))).map(p=>`<div class="row"><h3><a href="${p[2]}" target="_blank" rel="noopener">${p[1]}</a></h3><span class="val">${p[3]}</span><p>${p[4]}</p></div>`).join("");
+}
+$("cat").onchange=list;list();
+function route(){
+ const v=["perks","swag"].includes(location.hash.slice(1))?location.hash.slice(1):"home";
+ document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
+ document.querySelectorAll("nav a").forEach((a,i)=>i&&a.hash==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ scrollTo(0,0);
+}
+addEventListener("hashchange",route);route();
+</script>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+// Pixel cursor and short trail, mouse only
+if(matchMedia("(pointer: fine)").matches&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!location.search.includes("card")){
+ const c=document.getElementById("fx"),x=c.getContext("2d"),col=["#d9ff66","#eeede8","#8fae2f"];
+ let p=[],m=null,run=false;
+ const fit=()=>{c.width=innerWidth;c.height=innerHeight};fit();addEventListener("resize",fit);
+ const sq=(a,b,s,i)=>{x.fillStyle=col[i];x.fillRect(Math.round(a/3)*3+(i-1)*4,Math.round(b/3)*3,s,s)};
+ function tick(){
+  x.clearRect(0,0,c.width,c.height);
+  p=p.filter(q=>(q.l-=.04)>0);
+  p.forEach(q=>{q.x+=q.vx*=.91;q.y+=q.vy*=.91;x.globalAlpha=q.l;sq(q.x,q.y,q.s*q.l,q.i)});
+  x.globalAlpha=1;if(m)[0,2,1].forEach(i=>sq(m.x,m.y,6,i));
+  run=p.length>0;if(run)requestAnimationFrame(tick);
+ }
+ const go=()=>{if(!run){run=true;requestAnimationFrame(tick)}};
+ addEventListener("pointermove",e=>{
+  const n=m?Math.min(5,1+Math.hypot(e.clientX-m.x,e.clientY-m.y)/20|0):1;
+  m={x:e.clientX,y:e.clientY};document.body.classList.add("fx");
+  for(let k=0;k<n;k++)p.push({x:m.x,y:m.y,vx:Math.random()*4-2,vy:Math.random()*4-2,s:3+Math.random()*3,l:1,i:Math.random()*3|0});
+  go();
+ });
+ document.documentElement.addEventListener("pointerleave",()=>{m=null;go()});
+}
+</script>
+<script type="module" src="auth.js"></script>
+</body>
+</html>
